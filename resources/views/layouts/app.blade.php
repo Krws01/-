@@ -4,7 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#0b1f3a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Flow Control">
+    <meta name="description" content="متابعة المواقف والبلاغات والحضور والفرق الميدانية في مكان واحد.">
     <title>@yield('title', 'إدارة الحركة') — FLOW CONTROL</title>
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/flow-control-pwa-192.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/flow-control-pwa-180.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -88,6 +97,9 @@
     @yield('content')
 </main>
 
+<button id="pwa-install" type="button" class="fc-pwa-install" hidden>تثبيت التطبيق</button>
+<p id="pwa-ios-install-help" class="fc-pwa-ios-help" hidden>على iPhone: افتح «مشاركة» في Safari ثم اختر «إضافة إلى الشاشة الرئيسية».</p>
+
 @stack('scripts')
 <script nonce="{{ $cspNonce }}">
 document.addEventListener('submit', event => {
@@ -111,6 +123,36 @@ document.addEventListener('click', event => {
     const locationButton = event.target.closest('[data-geolocate]');
     if (locationButton && typeof window.fillGeo === 'function') window.fillGeo(locationButton);
 });
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {});
+    });
+}
+
+let deferredInstallPrompt = null;
+const installButton = document.getElementById('pwa-install');
+window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (installButton) installButton.hidden = false;
+});
+installButton?.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installButton.hidden = true;
+});
+window.addEventListener('appinstalled', () => {
+    if (installButton) installButton.hidden = true;
+});
+
+const iosInstallHelp = document.getElementById('pwa-ios-install-help');
+const isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if (isIosDevice && !isStandalone && iosInstallHelp) iosInstallHelp.hidden = false;
 </script>
 </body>
 </html>

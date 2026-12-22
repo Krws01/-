@@ -138,6 +138,41 @@ button:active { transform: translateY(1px); }
 .fc-remember { color: #536579 !important; font-size: 0.9rem; }
 .fc-login-submit { min-height: 3.3rem; border: 0; box-shadow: 0 8px 18px rgb(11 31 58 / 16%); }
 .fc-login-submit:hover { background-color: #123457 !important; }
+
+.fc-pwa-install {
+    position: fixed;
+    z-index: 60;
+    inset-inline-end: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    min-height: 2.9rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid #173a59;
+    border-radius: 0.9rem;
+    color: #fff;
+    background: var(--fc-navy);
+    box-shadow: 0 8px 20px rgb(11 31 58 / 18%);
+    font-weight: 800;
+}
+.fc-pwa-install[hidden] { display: none !important; }
+.fc-pwa-install:hover { background: #123457; }
+.fc-pwa-ios-help {
+    position: fixed;
+    z-index: 60;
+    inset-inline: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    max-width: 30rem;
+    margin-inline: auto;
+    padding: 0.8rem 1rem;
+    border: 1px solid #d8e2eb;
+    border-radius: 0.9rem;
+    color: var(--fc-navy);
+    background: #fff;
+    box-shadow: 0 8px 20px rgb(11 31 58 / 12%);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-align: center;
+}
+.fc-pwa-ios-help[hidden] { display: none !important; }
 .fc-board-hero {
     position: relative;
     overflow: hidden;
